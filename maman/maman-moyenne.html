@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcul de Moyenne 📊</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+body {
+    margin:0; text-align:center; font-family:'Roboto',sans-serif;
+    background: linear-gradient(to bottom, #ffc0cb, #add8e6);
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    background-color: #ffc0cb;
+}
+h1 { font-family:'Pacifico', cursive; animation: glow 2s infinite alternate; color:#003366; }
+
+input, button {
+    padding:10px 15px; margin:10px; border-radius:25px; border:none; font-size:16px;
+}
+button {
+    background: linear-gradient(to right, #ffb6c1,#87cefa);
+    cursor:pointer; transition:0.3s;
+}
+button:hover { transform: scale(1.05); }
+
+table { margin-top:20px; border-collapse: collapse; width:90%; max-width:600px; }
+th, td { border:1px solid #003366; padding:8px; }
+th { background-color:#ffb6c1; }
+#resultat { margin-top:20px; font-size:20px; font-weight:bold; }
+
+.encadre-info {
+    background-color: #e6d4f0; /* mauve clair */
+    color: #003366;
+    padding: 15px 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    max-width: 90%;
+    margin-top: 15px;
+    font-size: 15px;
+    text-align: left;
+}
+
+@keyframes glow { from{opacity:0.7;} to{opacity:1;} }
+</style>
+</head>
+
+<body>
+
+<h1>📊 Calcul de Moyenne (sur 100)</h1>
+
+<!-- Encadré info -->
+<div class="encadre-info">
+    ℹ️ <strong>Comment le calcul est fait :</strong><br>
+    1️⃣ Chaque note que tu entre peut être sur n’importe quel barème (ex: 5/20, 9/15, 4/10).<br>
+    2️⃣ Le site convertit automatiquement chaque note sur 20.<br>
+    &nbsp;&nbsp;Exemple : 9/15 → (9 ÷ 15) × 20 = 12/20<br>
+    3️⃣ La moyenne sur 20 est calculée avec toutes les notes converties.<br>
+    4️⃣ Enfin, la moyenne est transformée sur 100 : Moyenne /20 × 5.<br>
+    &nbsp;&nbsp;Exemple : si la moyenne sur 20 = 13 → 13 × 5 = 65/100
+</div>
+
+<!-- Formulaire -->
+<input id="nomEleve" placeholder="Nom de l'élève">
+<input id="notesEleve" placeholder="Cotes (ex: 5/20, 4/10, 9/15)">
+<button onclick="ajouterEleve()">Ajouter l'élève</button>
+
+<p id="resultat"></p>
+
+<table id="tableauEleves">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Cotes converties sur 20</th>
+            <th>Moyenne /100</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+let eleves = [];
+
+function ajouterEleve() {
+    const nom = document.getElementById("nomEleve").value.trim();
+    const notesStr = document.getElementById("notesEleve").value.trim();
+
+    if (!nom || !notesStr) {
+        alert("Veuillez remplir tous les champs");
+        return;
+    }
+
+    const notes = notesStr.split(",");
+    let notesSur20 = [];
+
+    for (let note of notes) {
+        note = note.trim();
+        const parts = note.split("/");
+
+        if (parts.length !== 2) {
+            alert("Format incorrect. Exemple : 10/15");
+            return;
+        }
+
+        const valeur = parseFloat(parts[0]);
+        const max = parseFloat(parts[1]);
+
+        if (isNaN(valeur) || isNaN(max) || max === 0) {
+            alert("Note invalide");
+            return;
+        }
+
+        const sur20 = (valeur / max) * 20;
+        notesSur20.push(sur20);
+    }
+
+    const moyenne20 = notesSur20.reduce((a, b) => a + b, 0) / notesSur20.length;
+    const moyenne100 = (moyenne20 * 5).toFixed(2);
+
+    eleves.push({nom, notes: notesSur20, moyenne: moyenne100});
+
+    const tbody = document.querySelector("#tableauEleves tbody");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+        <td>${nom}</td>
+        <td>${notesSur20.map(n => n.toFixed(2) + "/20").join(", ")}</td>
+        <td>${moyenne100}</td>
+    `;
+    tbody.appendChild(tr);
+
+    document.getElementById("resultat").innerText = `Moyenne finale de ${nom} : ${moyenne100}/100`;
+
+    document.getElementById("nomEleve").value = "";
+    document.getElementById("notesEleve").value = "";
+}
+</script>
+
+<a href="maman.html">⬅ Retour page maman</a>
+
+</body>
+</html>
